@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SaveBox">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>SaveBox | خزنتك الشخصية</title>
+<style>
+:root{--bg:#0b1220;--panel:#121d2e;--panel2:#19263a;--line:#29384e;--txt:#f2f5fa;--muted:#a8b5c7;--accent:#78a9ff;--danger:#ff7777}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#101b2d,#080d17);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif;min-height:100vh}
+header{padding:24px 18px 14px;max-width:760px;margin:auto}h1{font-size:27px;margin:0 0 5px}header p{margin:0;color:var(--muted);font-size:13px}
+main{max-width:760px;margin:auto;padding:8px 14px 40px}.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:17px;margin:12px 0;box-shadow:0 10px 28px #0002}
+h2{font-size:17px;margin:0 0 13px}.muted{color:var(--muted);font-size:13px;line-height:1.7}
+input,textarea,select{width:100%;background:#0b1422;color:var(--txt);border:1px solid var(--line);border-radius:11px;padding:13px;font:inherit;margin:6px 0 12px;outline:none}
+textarea{min-height:90px;resize:vertical}label{font-size:13px;color:#c5d0df}
+button{border:0;border-radius:11px;padding:12px 15px;background:var(--accent);color:#081426;font-weight:700;font-size:14px;cursor:pointer}
+button.secondary{background:var(--panel2);border:1px solid var(--line);color:var(--txt)}button.danger{background:#51252c;color:#ffd9dc}
+button:disabled{opacity:.5}.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+.hidden{display:none!important}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.toolbar button{flex:1;min-width:110px}
+.item{display:flex;gap:12px;align-items:center;padding:12px;border:1px solid var(--line);background:#0d1726;border-radius:14px;margin:9px 0}
+.thumb{width:58px;height:58px;border-radius:12px;object-fit:cover;background:#24334a;flex-shrink:0;display:grid;place-items:center;font-size:24px}
+.itembody{min-width:0;flex:1}.itembody strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.itembody small{color:var(--muted)}
+.itemactions{display:flex;gap:5px}.itemactions button{padding:8px 10px}
+.badge{display:inline-block;background:#223752;color:#cfe0ff;border-radius:20px;padding:3px 8px;font-size:11px;margin-top:5px}
+.notice{border-right:3px solid var(--accent);padding:9px 12px;background:#16243a;border-radius:8px;font-size:12px;color:#c7d7ed;line-height:1.7}
+#status{min-height:20px;color:#a9c7ff;font-size:13px;margin:8px 0}
+footer{text-align:center;color:#8493a8;font-size:11px;padding:12px}
+</style>
+</head>
+<body>
+<header><h1>🔐 SaveBox</h1><p>خزنتك الشخصية لتنظيم الحسابات والصور والملاحظات</p></header>
+<main>
+<section id="lock" class="card">
+<h2 id="lockTitle">إنشاء خزنتك</h2>
+<p class="muted">أنشئ كلمة مرور رئيسية قوية. تُشفّر بياناتك على هذا الجهاز قبل حفظها.</p>
+<label>كلمة المرور الرئيسية</label><input id="master" type="password" autocomplete="new-password" placeholder="8 أحرف على الأقل">
+<div id="confirmWrap"><label>تأكيد كلمة المرور</label><input id="confirm" type="password" autocomplete="new-password" placeholder="أعد كتابة كلمة المرور"></div>
+<button id="unlockBtn" style="width:100%">إنشاء الخزنة</button>
+<div id="status"></div>
+</section>
+
+<section id="app" class="hidden">
+<div class="card">
+<div class="row" style="align-items:center"><div><h2 style="margin:0">خزنتي</h2><div class="muted" id="count">0 عناصر محفوظة</div></div><button class="secondary" id="lockBtn">قفل الخزنة</button></div>
+<div class="toolbar"><button id="newBtn">＋ إضافة عنصر</button><button class="secondary" id="exportBtn">نسخة احتياطية</button><button class="secondary" id="importBtn">استيراد نسخة</button></div>
+<input id="search" placeholder="ابحث بالاسم أو التصنيف…">
+<select id="filter"><option value="">كل التصنيفات</option><option>PlayStation</option><option>ألعاب</option><option>حسابات</option><option>أكواد واسترداد</option><option>أخرى</option></select>
+<div class="notice">لا تحفظ كلمة المرور الرئيسية في مكان مكشوف. إذا فقدتها فلن يمكن استعادة محتويات الخزنة. احتفظ بنسخة احتياطية مشفّرة.</div>
+</div>
+<div id="list"></div>
+</section>
+
+<section id="editor" class="card hidden">
+<h2 id="editorTitle">إضافة عنصر</h2>
+<label>اسم العنصر</label><input id="name" placeholder="مثال: حساب PlayStation الأساسي">
+<label>التصنيف</label><select id="category"><option>PlayStation</option><option>ألعاب</option><option>حسابات</option><option>أكواد واسترداد</option><option>أخرى</option></select>
+<label>اسم المستخدم / البريد</label><input id="username" placeholder="اختياري">
+<label>كلمة المرور أو الرمز</label><input id="secret" type="text" placeholder="اختياري — يُحفظ مشفّرًا">
+<label>ملاحظات</label><textarea id="notes" placeholder="معلومات إضافية، تاريخ الشراء، المنطقة…"></textarea>
+<label>صورة للتعرّف على العنصر</label><input id="photo" type="file" accept="image/*">
+<div id="photoPreview" class="muted"></div>
+<div class="row"><button id="saveBtn">حفظ</button><button class="secondary" id="cancelBtn">إلغاء</button></div>
+<div id="editorStatus" class="muted"></div>
+</section>
+<footer>SaveBox — تخزين محلي مشفّر • لا توجد مزامنة سحابية</footer>
+</main>
+<script>
+const DB='savebox_db', STORE='vault', KEY='main';
+let db, cryptoKey=null, entries=[], editing=null, pendingPhoto=null;
+const $=id=>document.getElementById(id);
+function openDB(){return new Promise((res,rej)=>{let q=indexedDB.open(DB,1);q.onupgradeneeded=()=>q.result.createObjectStore(STORE);q.onsuccess=()=>{db=q.result;res()};q.onerror=()=>rej(q.error)})}
+function get(k){return new Promise((res,rej)=>{let q=db.transaction(STORE).objectStore(STORE).get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
+function put(k,v){return new Promise((res,rej)=>{let t=db.transaction(STORE,'readwrite');t.objectStore(STORE).put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}
+function b64(buf){return btoa(String.fromCharCode(...new Uint8Array(buf)))}
+function un64(s){return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}
+async function derive(pass,salt){let material=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:310000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function encrypt(){let iv=crypto.getRandomValues(new Uint8Array(12));let data=new TextEncoder().encode(JSON.stringify(entries));let ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},cryptoKey,data);return {version:1,salt:b64(windowSalt),iv:b64(iv),ciphertext:b64(ct)}}
+async function persist(){await put(KEY,await encrypt());}
+async function decrypt(blob,pass){let salt=un64(blob.salt),iv=un64(blob.iv),key=await derive(pass,salt);let plain=await crypto.subtle.decrypt({name:'AES-GCM',iv},key,un64(blob.ciphertext));return {key,salt,data:JSON.parse(new TextDecoder().decode(plain))}}
+let windowSalt;
+function showStatus(s){$('status').textContent=s}
+async function init(){
+ await openDB();let saved=await get(KEY);
+ if(saved){$('lockTitle').textContent='فتح خزنتك';$('confirmWrap').classList.add('hidden');$('unlockBtn').textContent='فتح الخزنة';}
+ else{$('lockTitle').textContent='إنشاء خزنتك';}
+ $('unlockBtn').onclick=async()=>{
+  let p=$('master').value;
+  if(p.length<8){showStatus('استخدم كلمة مرور من 8 أحرف على الأقل.');return}
+  try{
+   if(saved){
+    let result=await decrypt(saved,p);cryptoKey=result.key;windowSalt=un64(saved.salt);entries=result.data;
+   }else{
+    if(p!==$('confirm').value){showStatus('كلمتا المرور غير متطابقتين.');return}
+    windowSalt=crypto.getRandomValues(new Uint8Array(16));cryptoKey=await derive(p,windowSalt);entries=[];await persist();
+   }
+   $('lock').classList.add('hidden');$('app').classList.remove('hidden');render();
+  }catch(e){showStatus('تعذّر فتح الخزنة. تأكد من كلمة المرور أو سلامة النسخة.')}
+ };
+ $('lockBtn').onclick=lock;
+ $('newBtn').onclick=()=>openEditor();
+ $('cancelBtn').onclick=closeEditor;
+ $('saveBtn').onclick=saveEntry;
+ $('search').oninput=render;$('filter').onchange=render;
+ $('exportBtn').onclick=exportBackup;
+ $('importBtn').onclick=()=>{let f=document.createElement('input');f.type='file';f.accept='.json,application/json';f.onchange=()=>importBackup(f.files[0]);f.click()};
+ $('photo').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{pendingPhoto=await resizeImage(f);$('photoPreview').textContent='تم تجهيز الصورة للحفظ.'}catch{$('photoPreview').textContent='تعذرت قراءة الصورة.'}};
+}
+function lock(){cryptoKey=null;entries=[];$('app').classList.add('hidden');$('editor').classList.add('hidden');$('lock').classList.remove('hidden');$('master').value='';$('confirm').value='';showStatus('تم قفل الخزنة.')}
+function openEditor(item=null){editing=item?.id||null;pendingPhoto=item?.photo||null;$('editorTitle').textContent=item?'تعديل العنصر':'إضافة عنصر';$('name').value=item?.name||'';$('category').value=item?.category||'PlayStation';$('username').value=item?.username||'';$('secret').value=item?.secret||'';$('notes').value=item?.notes||'';$('photo').value='';$('photoPreview').textContent=pendingPhoto?'توجد صورة محفوظة لهذا العنصر.':'';$('editor').classList.remove('hidden');$('editor').scrollIntoView({behavior:'smooth'});}
+function closeEditor(){$('editor').classList.add('hidden');pendingPhoto=null;editing=null}
+async function resizeImage(file){return new Promise((resolve,reject)=>{let img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{let scale=Math.min(1,900/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);resolve(c.toDataURL('image/jpeg',.78))};img.onerror=reject;img.src=url})}
+async function saveEntry(){let name=$('name').value.trim();if(!name){$('editorStatus').textContent='اكتب اسم العنصر أولاً.';return}
+let obj={id:editing||crypto.randomUUID(),name,category:$('category').value,username:$('username').value.trim(),secret:$('secret').value,notes:$('notes').value.trim(),photo:pendingPhoto||null,updated:new Date().toISOString()};
+let i=entries.findIndex(x=>x.id===obj.id);if(i>=0)entries[i]=obj;else entries.unshift(obj);
+try{await persist();closeEditor();render()}catch(e){$('editorStatus').textContent='تعذّر الحفظ؛ قد تكون مساحة التخزين ممتلئة.'}
+}
+function render(){let q=$('search').value.toLowerCase(),cat=$('filter').value;let rows=entries.filter(x=>(!cat||x.category===cat)&&[x.name,x.username,x.category,x.notes].join(' ').toLowerCase().includes(q));$('count').textContent=entries.length+' عناصر محفوظة';$('list').innerHTML='';
+if(!rows.length){$('list').innerHTML='<div class="card muted">لا توجد عناصر مطابقة. اضغط «إضافة عنصر» للبدء.</div>';return}
+for(let x of rows){let d=document.createElement('div');d.className='item';let im=document.createElement('div');im.className='thumb';if(x.photo){let img=document.createElement('img');img.src=x.photo;img.className='thumb';im.replaceWith(img);im=img}else im.textContent='🔐';
+let body=document.createElement('div');body.className='itembody';let strong=document.createElement('strong');strong.textContent=x.name;let small=document.createElement('small');small.textContent=x.username||'بدون اسم مستخدم';let badge=document.createElement('span');badge.className='badge';badge.textContent=x.category;body.append(strong,small,badge);
+let acts=document.createElement('div');acts.className='itemactions';let edit=document.createElement('button');edit.className='secondary';edit.textContent='فتح';edit.onclick=()=>openEditor(x);let del=document.createElement('button');del.className='danger';del.textContent='حذف';del.onclick=async()=>{if(confirm('حذف هذا العنصر نهائيًا؟')){entries=entries.filter(z=>z.id!==x.id);await persist();render()}};acts.append(edit,del);d.append(im,body,acts);$('list').append(d)}
+}
+async function exportBackup(){try{let blob=await encrypt();let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(blob)],{type:'application/json'}));a.href=u;a.download='SaveBox-encrypted-backup.json';a.click();URL.revokeObjectURL(u)}catch(e){alert('تعذّر إنشاء النسخة الاحتياطية.')}}
+async function importBackup(file){if(!file)return;try{let blob=JSON.parse(await file.text());if(!blob.salt||!blob.iv||!blob.ciphertext)throw 0;let pass=prompt('أدخل كلمة المرور الرئيسية الخاصة بهذه النسخة');if(!pass)return;let r=await decrypt(blob,pass);if(!confirm('سيتم استبدال محتويات الخزنة الحالية بمحتويات النسخة. هل تريد المتابعة؟'))return;cryptoKey=r.key;windowSalt=un64(blob.salt);entries=r.data;await persist();render();alert('تم استيراد النسخة بنجاح.')}catch(e){alert('فشل الاستيراد. تحقق من الملف وكلمة المرور.')}}
+init().catch(()=>showStatus('المتصفح لا يدعم التخزين المطلوب. افتح الملف في Safari أو Chrome حديث.'))
+</script>
+<script>
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+}
+</script>
+</body></html>
